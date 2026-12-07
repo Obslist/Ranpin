@@ -1,0 +1,23 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Ranpin.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <Color x:Key="SystemAccentColor">#4D9BFF</Color>
+      <Color x:Key="SystemAccentColorLight1">#6DADFF</Color>
+      <Color x:Key="SystemAccentColorLight2">#8FC1FF</Color>
+      <Color x:Key="SystemAccentColorLight3">#B4D5FF</Color>
+      <Color x:Key="SystemAccentColorDark1">#2F7DE1</Color>
+      <Color x:Key="SystemAccentColorDark2">#256BC6</Color>
+      <Color x:Key="SystemAccentColorDark3">#1B569F</Color>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Ranpin.App/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://Ranpin.App/Styles.axaml" />
+  </Application.Styles>
+</Application>

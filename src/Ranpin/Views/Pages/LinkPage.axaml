@@ -1,0 +1,121 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Ranpin.Views.Pages.LinkPage">
+  <Grid RowDefinitions="Auto,*" RowSpacing="16">
+
+    <Border Classes="card" Padding="16,14">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+        <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="{DynamicResource MutedBrush}"
+                 VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+          <TextBlock x:Name="StatusTitle" Text="尚未检测" FontSize="14" FontWeight="SemiBold" />
+          <TextBlock x:Name="StatusDetail" Text="点击右侧按钮检测与 ClassIsland 的连接。"
+                     Classes="muted" TextWrapping="Wrap" />
+        </StackPanel>
+        <Button Grid.Column="2" Classes="ghost" Content="重新检测" Click="Check_Click" />
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="1" Classes="card">
+      <ScrollViewer>
+        <StackPanel>
+
+          <Border Classes="settingRow">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+              <Border Classes="iconBadge">
+                <Path Data="{StaticResource IconLink}" Fill="{DynamicResource AccentBrush}"
+                      Width="17" Height="17" Stretch="Uniform"
+                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="课间 / 时段 / 科目禁用" Classes="rowTitle" />
+                <TextBlock Text="启用后，在禁用的时间段内点名/闪抽前三次提示，第四次起可输入密码临时解除。"
+                           Classes="rowDesc" />
+              </StackPanel>
+              <ToggleSwitch x:Name="BreakLockToggle" Grid.Column="2" OnContent="" OffContent=""
+                            IsCheckedChanged="BreakLock_Toggled" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+          <Border Classes="rowDivider" />
+
+          <Border Classes="settingRow">
+            <StackPanel Spacing="8">
+              <TextBlock Text="禁用的时段 / 科目（可多选）" Classes="rowTitle" />
+              <WrapPanel Orientation="Horizontal">
+                <CheckBox x:Name="BreakRestrictCheck" Content="课间休息"
+                          Margin="0,0,22,0" IsCheckedChanged="Restriction_Changed" />
+                <CheckBox x:Name="UnmarkedRestrictCheck" Content="非标记时段"
+                          Margin="0,0,22,0" IsCheckedChanged="Restriction_Changed" />
+                <CheckBox x:Name="SubjectRestrictCheck" Content="特定科目"
+                          IsCheckedChanged="Restriction_Changed" />
+              </WrapPanel>
+              <TextBlock x:Name="RestrictionHint" Classes="muted" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <Border Classes="rowDivider" />
+
+          <Border x:Name="SubjectSection" Classes="settingRow" IsVisible="False">
+            <StackPanel Spacing="6">
+              <TextBlock Text="禁用的科目" Classes="rowTitle" />
+              <TextBlock Text="从 ClassIsland 当前课表读取；勾选后这些科目的上课时段不可抽取。"
+                         Classes="rowDesc" />
+              <StackPanel x:Name="SubjectListPanel" Spacing="2" Margin="0,4,0,0" />
+              <TextBlock x:Name="SubjectHint" Classes="muted" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <Border Classes="rowDivider" />
+
+          <Border Classes="settingRow">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="禁用时间段" Classes="rowTitle" />
+                <TextBlock x:Name="ScheduleStatusText" Grid.Column="1" Classes="muted" VerticalAlignment="Center" />
+              </Grid>
+              <Border Background="{DynamicResource CardAltBrush}" BorderBrush="{DynamicResource BorderBrush2}"
+                      BorderThickness="1" CornerRadius="6">
+                <ListBox x:Name="RestrictedPeriodsList" Height="130" Margin="4" />
+              </Border>
+              <TextBlock x:Name="CurrentStatusText" Classes="muted" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <Border Classes="rowDivider" />
+
+          <Border Classes="settingRow">
+            <StackPanel Spacing="6">
+              <TextBlock Text="与 ClassIsland 联动" Classes="rowTitle" />
+              <TextBlock Text="闪抽结果通过 ClassIsland 的“标题”提醒（遮罩）显示。Ranpin 和 ClassIsland 需要在同一台电脑、同一 Windows 用户下运行。"
+                         Classes="rowDesc" />
+              <TextBlock Text="如果显示未连接：确认 ClassIsland 正在运行、Ranpin.CI 插件已放入下面的插件目录，并在 ClassIsland 的提醒设置中启用了“Ranpin 点名”渠道。安装插件后需要重启 ClassIsland。"
+                         Classes="rowDesc" />
+            </StackPanel>
+          </Border>
+          <Border Classes="rowDivider" />
+
+          <Border Classes="settingRow">
+            <StackPanel Spacing="8">
+              <TextBlock Text="插件安装位置" Classes="label" />
+              <TextBox x:Name="PluginPathBox" IsReadOnly="True" FontSize="12" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="ghost" Content="打开插件目录" Click="OpenPluginFolder_Click" />
+                <Button Classes="primary" Content="发送测试通知" Click="Test_Click" />
+              </StackPanel>
+              <TextBlock x:Name="ResultText" Classes="muted" TextWrapping="Wrap" MinHeight="18" />
+            </StackPanel>
+          </Border>
+          <Border Classes="rowDivider" />
+
+          <Border Classes="settingRow">
+            <StackPanel Spacing="5">
+              <TextBlock Text="通信方式：本机文件邮箱 %LOCALAPPDATA%\Ranpin\bridge（不经过网络，也不会触发防火墙）。"
+                         Classes="muted" TextWrapping="Wrap" />
+              <TextBlock Text="提示：ClassIsland 的提醒音量、显示时长等可以在 ClassIsland 的“提醒”设置里调整。"
+                         Classes="muted" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+  </Grid>
+</UserControl>

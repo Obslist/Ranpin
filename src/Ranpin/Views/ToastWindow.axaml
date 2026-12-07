@@ -1,0 +1,27 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Ranpin.Views.ToastWindow"
+        Width="340" Height="96"
+        CanResize="False"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        SystemDecorations="None"
+        Topmost="True"
+        WindowStartupLocation="Manual"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent">
+  <Border CornerRadius="14"
+          Background="{DynamicResource OverlayBgBrush}"
+          BorderBrush="#2A2A2A"
+          BorderThickness="1"
+          ClipToBounds="True">
+    <Grid ColumnDefinitions="6,*">
+      <Border Background="{DynamicResource BoltBrush}" CornerRadius="14,0,0,14" />
+      <StackPanel Grid.Column="1" Margin="18,14" Spacing="2" VerticalAlignment="Center">
+        <TextBlock x:Name="LabelText" Text="本次闪抽" Foreground="#94A3B8" FontSize="11" />
+        <TextBlock x:Name="NameText" Text="" Foreground="{DynamicResource OverlayTextBrush}"
+                   FontSize="26" FontWeight="Bold" TextWrapping="Wrap" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</Window>

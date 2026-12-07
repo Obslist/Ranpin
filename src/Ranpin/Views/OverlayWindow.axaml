@@ -1,0 +1,54 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Ranpin.Views.Controls"
+        x:Class="Ranpin.Views.OverlayWindow"
+        Width="84" Height="84"
+        CanResize="False"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        SystemDecorations="None"
+        Topmost="True"
+        WindowStartupLocation="Manual"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent">
+  <Border x:Name="Root"
+          CornerRadius="18"
+          Background="{DynamicResource OverlayBgBrush}"
+          BorderBrush="#2A2A2A"
+          BorderThickness="1"
+          ClipToBounds="True">
+    <Grid>
+      <StackPanel x:Name="NormalPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="3">
+        <Path Data="{StaticResource IconBolt}"
+              Fill="{DynamicResource BoltBrush}"
+              Width="24" Height="24"
+              Stretch="Uniform"
+              HorizontalAlignment="Center" />
+        <TextBlock Text="闪抽 Pro"
+                   Foreground="{DynamicResource OverlayTextBrush}"
+                   FontSize="13"
+                   FontWeight="SemiBold"
+                   HorizontalAlignment="Center" />
+      </StackPanel>
+      <TextBlock x:Name="CollapsedText"
+                 Text="抽"
+                 Foreground="{DynamicResource BoltBrush}"
+                 FontSize="15"
+                 FontWeight="Bold"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 IsVisible="False" />
+
+      <Panel x:Name="BusyPanel" IsVisible="False" Background="#B3000000">
+        <!-- 自绘控件：完整圆环 + 高亮弧，两者都直接围绕控件中心绘制。 -->
+        <controls:BusySpinnerControl x:Name="BusySpinner"
+                                    Width="24"
+                                    Height="24"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Stroke="{DynamicResource OverlayTextBrush}"
+                                    StrokeThickness="2" />
+      </Panel>
+    </Grid>
+  </Border>
+</Window>

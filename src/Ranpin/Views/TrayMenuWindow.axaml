@@ -1,0 +1,73 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Ranpin.Views.TrayMenuWindow"
+        Width="230"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        ShowActivated="True"
+        SystemDecorations="None"
+        Topmost="True"
+        WindowStartupLocation="Manual"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent">
+  <Border Background="{DynamicResource CardBgBrush}"
+          BorderBrush="{DynamicResource BorderBrush2}"
+          BorderThickness="1"
+          CornerRadius="12"
+          Padding="6"
+          BoxShadow="0 10 28 0 #45000000">
+    <StackPanel Spacing="2">
+      <Grid ColumnDefinitions="Auto,*" Margin="10,8,10,6">
+        <Path Data="{StaticResource IconBolt}"
+              Fill="{DynamicResource BoltBrush}"
+              Width="18" Height="18"
+              Stretch="Uniform"
+              VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Margin="8,0,0,0">
+          <TextBlock Text="Ranpin" FontWeight="Bold" FontSize="14" />
+          <TextBlock Text="随机点名" Classes="muted" FontSize="11" />
+        </StackPanel>
+      </Grid>
+
+      <Separator Margin="6,2" />
+
+      <Button Classes="menu" Click="ShowMain_Click">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+          <Path Data="{StaticResource IconMonitor}" Fill="{DynamicResource MutedBrush}" Width="18" Height="18" Stretch="Uniform" />
+          <TextBlock Grid.Column="1" Text="显示主界面" VerticalAlignment="Center" />
+        </Grid>
+      </Button>
+
+      <Button Classes="menu" Click="ShowOverlay_Click">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+          <Path Data="{StaticResource IconBolt}" Fill="{DynamicResource MutedBrush}" Width="18" Height="18" Stretch="Uniform" />
+          <TextBlock x:Name="OverlayText" Grid.Column="1" Text="显示悬浮窗" VerticalAlignment="Center" />
+        </Grid>
+      </Button>
+
+      <Button Classes="menu" Click="Settings_Click">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+          <Path Data="{StaticResource IconSettings}" Fill="{DynamicResource MutedBrush}" Width="18" Height="18" Stretch="Uniform" />
+          <TextBlock Grid.Column="1" Text="设置" VerticalAlignment="Center" />
+        </Grid>
+      </Button>
+
+      <Separator Margin="6,2" />
+
+      <Button Classes="menu" Click="Restart_Click">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+          <Path Data="{StaticResource IconRefresh}" Fill="{DynamicResource MutedBrush}" Width="18" Height="18" Stretch="Uniform" />
+          <TextBlock Grid.Column="1" Text="重启应用" VerticalAlignment="Center" />
+        </Grid>
+      </Button>
+
+      <Button Classes="menu" Click="Exit_Click">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+          <Path Data="{StaticResource IconPower}" Fill="{DynamicResource DangerBrush}" Width="18" Height="18" Stretch="Uniform" />
+          <TextBlock Grid.Column="1" Text="退出应用" Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" />
+        </Grid>
+      </Button>
+    </StackPanel>
+  </Border>
+</Window>

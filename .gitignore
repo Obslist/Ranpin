@@ -1,0 +1,22 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+
+# Installer build artifacts
+installer/stage/
+installer/payload.zip
+installer/RanpinSetup*.exe
+installer/RanpinUninstall.exe
+installer/*.png
+
+# Dev screenshots / generated images
+tools/*.png
+tools/*.jpg
+
+# Runtime data
+data.json
+crash.log
+plugin.log

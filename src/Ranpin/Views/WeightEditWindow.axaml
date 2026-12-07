@@ -1,0 +1,66 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Ranpin.Views.WeightEditWindow"
+        Title="权重微调 - Ranpin"
+        Width="620" Height="620"
+        MinWidth="560" MinHeight="520"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Icon="/Assets/ranpin.ico">
+  <Grid Margin="20" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
+
+    <StackPanel Spacing="4">
+      <TextBlock Text="权重微调" Classes="h2" />
+      <TextBlock Classes="muted" TextWrapping="Wrap"
+                 Text="点击权重数值即可修改。修改后这个人的权重会被固定，不再受动态权重计算影响；留空或点击“恢复”可取消固定。" />
+    </StackPanel>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,110,140" Margin="10,4,10,0">
+      <Button Classes="menu" Click="SortName_Click">
+        <TextBlock x:Name="NameHeaderText" Text="姓名" FontWeight="SemiBold" />
+      </Button>
+      <Button Grid.Column="1" Classes="menu" Click="SortCount_Click" HorizontalContentAlignment="Center">
+        <TextBlock x:Name="CountHeaderText" Text="抽取次数" FontWeight="SemiBold" />
+      </Button>
+      <Button Grid.Column="2" Classes="menu" Click="SortWeight_Click" HorizontalContentAlignment="Center">
+        <TextBlock x:Name="WeightHeaderText" Text="权重" FontWeight="SemiBold" />
+      </Button>
+    </Grid>
+
+    <ListBox x:Name="StudentList" Grid.Row="2" ClipToBounds="True"
+             ScrollViewer.VerticalScrollBarVisibility="Auto">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <Grid ColumnDefinitions="*,110,140">
+            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding CountText}" Classes="muted"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Grid Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="4">
+              <TextBox Text="{Binding WeightText}"
+                       FontSize="13"
+                       Padding="8,5"
+                       HorizontalContentAlignment="Center"
+                       GotFocus="WeightBox_GotFocus"
+                       LostFocus="WeightBox_LostFocus"
+                       KeyDown="WeightBox_KeyDown" />
+              <Button Grid.Column="1" Classes="icon" Width="28" Height="28"
+                      IsVisible="{Binding IsFixed}" Click="ClearRow_Click" ToolTip.Tip="恢复默认权重">
+                <Path Data="{StaticResource IconRefresh}" Fill="{DynamicResource MutedBrush}"
+                      Width="14" Height="14" Stretch="Uniform" />
+              </Button>
+            </Grid>
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+      <TextBlock x:Name="StatusText" Classes="muted" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Classes="ghost" Content="一键恢复正常权重" Click="ResetAll_Click" />
+      <Button Grid.Column="2" Classes="primary" Content="关闭" Width="90" Click="Close_Click" />
+    </Grid>
+
+  </Grid>
+</Window>

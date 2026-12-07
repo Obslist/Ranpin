@@ -1,0 +1,101 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Ranpin.Views.SettingsWindow"
+        Title="设置 - Ranpin"
+        Width="1000" Height="656"
+        MinWidth="900" MinHeight="596"
+        SystemDecorations="None"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Icon="/Assets/ranpin.ico">
+  <Grid RowDefinitions="36,*" Background="{DynamicResource ContentBgBrush}">
+
+    <Border Classes="titleBar">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Border x:Name="DragBar" Grid.ColumnSpan="2" Background="Transparent">
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" VerticalAlignment="Center">
+            <Path Data="{StaticResource IconBolt}" Fill="{DynamicResource BoltBrush}"
+                  Width="13" Height="13" Stretch="Uniform" />
+            <TextBlock Text="设置 - Ranpin" Classes="titleText" />
+          </StackPanel>
+        </Border>
+        <StackPanel Grid.Column="2" Orientation="Horizontal">
+          <Button x:Name="TitleMinButton" Classes="titleButton" Content="—" />
+          <Button x:Name="TitleMaxButton" Classes="titleButton" Content="□" />
+          <Button x:Name="TitleCloseButton" Classes="titleButton close" Content="✕" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="250,*">
+
+    <Border Background="{DynamicResource SidebarBgBrush}"
+            BorderBrush="{DynamicResource BorderBrush2}"
+            BorderThickness="0,0,1,0"
+            Padding="16,20,14,16">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="10" Margin="4,0,4,0">
+          <Border Classes="logoBadge" Width="38" Height="38" CornerRadius="9">
+            <Path Data="{StaticResource IconBolt}"
+                  Fill="{DynamicResource BoltBrush}"
+                  Width="20" Height="20" Stretch="Uniform"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="Ranpin" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Text="随机点名" Classes="muted" FontSize="11" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Margin="0,26,0,0" Spacing="6">
+          <TextBlock Text="设置" Classes="groupHeader" Margin="10,0,0,4" />
+          <ListBox x:Name="Nav" SelectionChanged="Nav_SelectionChanged">
+            <ListBoxItem Tag="basic">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <Path Data="{StaticResource IconSettings}" Fill="{DynamicResource MutedBrush}"
+                      Width="17" Height="17" Stretch="Uniform" />
+                <TextBlock Grid.Column="1" Text="基本设置" VerticalAlignment="Center" />
+              </Grid>
+            </ListBoxItem>
+            <ListBoxItem Tag="roster">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <Path Data="{StaticResource IconUsers}" Fill="{DynamicResource MutedBrush}"
+                      Width="17" Height="17" Stretch="Uniform" />
+                <TextBlock Grid.Column="1" Text="名单管理" VerticalAlignment="Center" />
+              </Grid>
+            </ListBoxItem>
+            <ListBoxItem Tag="weight">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <Path Data="{StaticResource IconChart}" Fill="{DynamicResource MutedBrush}"
+                      Width="17" Height="17" Stretch="Uniform" />
+                <TextBlock Grid.Column="1" Text="权重调整" VerticalAlignment="Center" />
+              </Grid>
+            </ListBoxItem>
+            <ListBoxItem Tag="link">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <Path Data="{StaticResource IconLink}" Fill="{DynamicResource MutedBrush}"
+                      Width="17" Height="17" Stretch="Uniform" />
+                <TextBlock Grid.Column="1" Text="联动管理" VerticalAlignment="Center" />
+              </Grid>
+            </ListBoxItem>
+          </ListBox>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Spacing="8" Margin="4,0">
+          <TextBlock x:Name="VersionText" Classes="muted" Text="Ranpin v1.0" FontSize="11" />
+          <Button Classes="ghost" Content="打开数据文件夹" HorizontalAlignment="Stretch" Click="OpenData_Click" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="30,24,30,24">
+      <StackPanel Spacing="2">
+        <TextBlock x:Name="PageTitle" Classes="h1" Text="基本设置" />
+        <TextBlock Text="Ranpin 设置" Classes="muted" />
+      </StackPanel>
+      <ContentControl x:Name="PageHost" Grid.Row="1" Margin="0,20,0,0" />
+    </Grid>
+
+    </Grid>
+  </Grid>
+</Window>

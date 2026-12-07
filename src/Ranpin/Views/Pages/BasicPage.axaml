@@ -1,0 +1,189 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Ranpin.Views.Pages.BasicPage">
+  <ScrollViewer>
+    <StackPanel Spacing="22" Margin="0,0,8,8">
+
+      <StackPanel Spacing="8">
+        <TextBlock Text="行为" Classes="groupHeader" />
+        <Border Classes="card">
+          <StackPanel>
+            <Border Classes="settingRow">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Border Classes="iconBadge">
+                  <Path Data="{StaticResource IconPlay}" Fill="{DynamicResource AccentBrush}"
+                        Width="17" Height="17" Stretch="Uniform"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="开机自启动" Classes="rowTitle" />
+                  <TextBlock Text="在 Windows 启动文件夹中创建 Ranpin 快捷方式。" Classes="rowDesc" />
+                </StackPanel>
+                <ToggleSwitch x:Name="AutoStartToggle" Grid.Column="2" OnContent="" OffContent=""
+                              VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+            <Border Classes="rowDivider" />
+
+            <Border Classes="settingRow">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Border Classes="iconBadge">
+                  <Path Data="{StaticResource IconRefresh}" Fill="{DynamicResource AccentBrush}"
+                        Width="17" Height="17" Stretch="Uniform"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="启动时校准 Internet 时间" Classes="rowTitle" />
+                  <TextBlock Text="通过最高权限计划任务静默对时；首次开启需要一次 UAC 授权，之后每次启动自动执行。"
+                             Classes="rowDesc" />
+                </StackPanel>
+                <ToggleSwitch x:Name="TimeSyncToggle" Grid.Column="2" OnContent="" OffContent=""
+                              VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+            <Border Classes="rowDivider" />
+
+            <Border Classes="settingRow">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Border Classes="iconBadge">
+                  <Path Data="{StaticResource IconMonitor}" Fill="{DynamicResource AccentBrush}"
+                        Width="17" Height="17" Stretch="Uniform"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="外观" Classes="rowTitle" />
+                  <TextBlock Text="切换后立即生效。" Classes="rowDesc" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                  <RadioButton x:Name="LightRadio" Content="浅色" GroupName="theme" Checked="Theme_Checked" />
+                  <RadioButton x:Name="DarkRadio" Content="深色" GroupName="theme" Checked="Theme_Checked" />
+                </StackPanel>
+              </Grid>
+            </Border>
+            <Border Classes="rowDivider" />
+
+            <Border Classes="settingRow">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Border Classes="iconBadge">
+                  <Path Data="{StaticResource IconPower}" Fill="{DynamicResource AccentBrush}"
+                        Width="17" Height="17" Stretch="Uniform"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="崩溃后操作" Classes="rowTitle" />
+                  <TextBlock Text="软件遇到未处理异常时执行；“静默重启”不会弹出提示。" Classes="rowDesc" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                  <RadioButton x:Name="CrashRestartRadio" Content="静默重启" GroupName="crash" Checked="Crash_Checked" />
+                  <RadioButton x:Name="CrashExitRadio" Content="直接退出" GroupName="crash" Checked="Crash_Checked" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Spacing="8">
+        <TextBlock Text="记录" Classes="groupHeader" />
+        <Border Classes="card">
+          <StackPanel>
+            <Border Classes="settingRow">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Border Classes="iconBadge">
+                  <Path Data="{StaticResource IconDownload}" Fill="{DynamicResource AccentBrush}"
+                        Width="17" Height="17" Stretch="Uniform"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="抽取记录" Classes="rowTitle" />
+                  <TextBlock Text="每次点名/闪抽成功后追加一行记录，包含时间、班级、来源、模式和名单。"
+                             Classes="rowDesc" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <Button Classes="ghost" Content="打开记录文件" Click="OpenHistory_Click" />
+                  <Button Classes="danger" Content="清空记录" Click="ClearHistory_Click" />
+                </StackPanel>
+              </Grid>
+            </Border>
+            <Border Classes="rowDivider" />
+            <Border Padding="16,12">
+              <StackPanel Spacing="6">
+                <TextBlock Text="记录文件" Classes="label" />
+                <TextBlock x:Name="HistoryPathText" FontSize="12" TextWrapping="Wrap" />
+                <TextBlock x:Name="HistoryStatusText" Classes="muted" TextWrapping="Wrap" MinHeight="16" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Spacing="8">
+        <TextBlock Text="安全与维护" Classes="groupHeader" />
+        <Border Classes="card">
+          <StackPanel>
+            <Border Classes="settingRow">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Border Classes="iconBadge">
+                  <Path Data="{StaticResource IconSettings}" Fill="{DynamicResource AccentBrush}"
+                        Width="17" Height="17" Stretch="Uniform"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="修改设置密码" Classes="rowTitle" />
+                  <TextBlock Text="修改进入设置和课间解锁时使用的密码。" Classes="rowDesc" />
+                </StackPanel>
+                <Button x:Name="ChangePasswordButton" Grid.Column="2" Classes="ghost"
+                        Content="修改密码" Click="ChangePassword_Click" />
+              </Grid>
+            </Border>
+            <Border Classes="rowDivider" />
+            <Border Classes="settingRow">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Border Classes="iconBadge">
+                  <Path Data="{StaticResource IconTrash}" Fill="{DynamicResource AccentBrush}"
+                        Width="17" Height="17" Stretch="Uniform"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="清除日志" Classes="rowTitle" />
+                  <TextBlock Text="删除崩溃日志、对时日志和插件日志，不影响名单、密码和抽取记录。"
+                             Classes="rowDesc" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button x:Name="ClearLogsButton" Grid.Column="2" Classes="ghost"
+                        Content="清除日志" Click="ClearLogs_Click" />
+              </Grid>
+            </Border>
+            <Border Classes="rowDivider" />
+            <Border Padding="16,12">
+              <TextBlock x:Name="SecurityStatusText" Classes="muted" TextWrapping="Wrap" MinHeight="16" />
+            </Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Spacing="8">
+        <TextBlock Text="关于" Classes="groupHeader" />
+        <Border Classes="card">
+          <StackPanel>
+            <Border Classes="settingRow">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Ranpin v1.0" Classes="rowTitle" />
+                <TextBlock Text="轻量课堂点名 / 闪抽工具" Classes="rowDesc" />
+              </StackPanel>
+            </Border>
+            <Border Classes="rowDivider" />
+            <Border Classes="settingRow">
+              <StackPanel Spacing="6">
+                <TextBlock Text="数据目录" Classes="label" />
+                <TextBlock x:Name="DataPathText" FontSize="12" TextWrapping="Wrap" />
+                <TextBlock Text="ClassIsland 插件目录" Classes="label" Margin="0,6,0,0" />
+                <TextBlock x:Name="PluginPathText" FontSize="12" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

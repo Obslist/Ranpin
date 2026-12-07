@@ -1,0 +1,143 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Ranpin.Views.MainWindow"
+        Title="Ranpin 随机点名"
+        Width="620" Height="576"
+        MinWidth="580" MinHeight="520"
+        SystemDecorations="None"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Icon="/Assets/ranpin.ico">
+  <Grid RowDefinitions="36,*" Background="{DynamicResource AppBgBrush}">
+
+    <Border Classes="titleBar">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Border x:Name="DragBar" Grid.ColumnSpan="2" Background="Transparent">
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" VerticalAlignment="Center">
+            <Path Data="{StaticResource IconBolt}" Fill="{DynamicResource BoltBrush}"
+                  Width="13" Height="13" Stretch="Uniform" />
+            <TextBlock Text="Ranpin 随机点名" Classes="titleText" />
+          </StackPanel>
+        </Border>
+        <StackPanel Grid.Column="2" Orientation="Horizontal">
+          <Button x:Name="TitleMinButton" Classes="titleButton" Content="—" />
+          <Button x:Name="TitleMaxButton" Classes="titleButton" Content="□" />
+          <Button x:Name="TitleCloseButton" Classes="titleButton close" Content="✕" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" Margin="24,20,24,20" RowDefinitions="Auto,*,Auto" RowSpacing="14">
+
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+        <Border Classes="logoBadge" VerticalAlignment="Center">
+          <Path Data="{StaticResource IconBolt}"
+                Fill="{DynamicResource BoltBrush}"
+                Width="22" Height="22"
+                Stretch="Uniform"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center" />
+        </Border>
+
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="随机点名" FontSize="22" FontWeight="SemiBold" />
+          <TextBlock Text="Ranpin · 课堂随机点名" Classes="muted" />
+        </StackPanel>
+
+        <Border Grid.Column="2" Classes="pill" VerticalAlignment="Center">
+          <TextBlock x:Name="ClassNameText" Text="默认班级" FontSize="12"
+                     Foreground="{DynamicResource AccentBrush}" />
+        </Border>
+
+        <Button Grid.Column="3" Classes="icon" Click="Settings_Click" ToolTip.Tip="设置" VerticalAlignment="Center">
+          <Path Data="{StaticResource IconSettings}" Fill="{DynamicResource MutedBrush}"
+                Width="18" Height="18" Stretch="Uniform" />
+        </Button>
+      </Grid>
+
+      <Border Grid.Row="1" Classes="card" Padding="0">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Border Padding="18,12" BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+              <Border Width="3" Height="14" CornerRadius="2" Background="{DynamicResource AccentBrush}"
+                      VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="抽取结果" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock x:Name="RemainingText" Grid.Column="2" Classes="muted" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+
+          <Panel Grid.Row="1" MinHeight="210">
+            <TextBlock x:Name="EmptyText"
+                       Text="准备就绪"
+                       FontSize="16"
+                       Foreground="{DynamicResource MutedBrush}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+            <TextBlock x:Name="SingleResult"
+                       FontSize="44"
+                       FontWeight="Bold"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       IsVisible="False" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="False" x:Name="MultiScroll"
+                          Margin="18,10">
+              <ItemsControl x:Name="ResultList" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Classes="chip" Margin="4">
+                      <TextBlock Text="{Binding}" FontSize="20" FontWeight="SemiBold" />
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Panel>
+
+          <Border Grid.Row="2" Padding="18,10" BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="0,1,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock x:Name="StatusText" Text="点击“开始”抽取" Classes="muted" />
+              <ProgressBar x:Name="Progress" Minimum="0" Maximum="100" Value="0" Height="4"
+                           Foreground="{DynamicResource AccentBrush}" CornerRadius="2" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+
+      <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="10">
+        <TextBlock Text="抽取人数" Classes="label" VerticalAlignment="Center" />
+        <NumericUpDown x:Name="CountBox"
+                       Grid.Column="1"
+                       Width="112"
+                       Minimum="1"
+                       Maximum="1"
+                       Increment="1"
+                       FormatString="0"
+                       ValueChanged="CountBox_ValueChanged" />
+        <TextBlock x:Name="HintText" Grid.Column="2" Classes="muted" VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" />
+        <Button x:Name="ResetButton"
+                Grid.Column="3"
+                Classes="ghost"
+                Content="重置"
+                Width="82"
+                Height="38"
+                Click="ResetButton_Click" />
+        <Button x:Name="StartButton"
+                Grid.Column="4"
+                Classes="primary"
+                Content="开始"
+                Width="142"
+                Height="38"
+                Click="StartButton_Click" />
+      </Grid>
+
+    </Grid>
+  </Grid>
+</Window>

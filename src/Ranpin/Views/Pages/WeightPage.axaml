@@ -1,0 +1,172 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Ranpin.Views.Pages.WeightPage">
+  <ScrollViewer>
+    <StackPanel Spacing="16">
+
+    <Border Classes="card">
+      <StackPanel>
+        <Border Classes="settingRow">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+            <Border Classes="iconBadge">
+              <Path Data="{StaticResource IconPlay}" Fill="{DynamicResource AccentBrush}"
+                    Width="17" Height="17" Stretch="Uniform"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="抽取方式" Classes="rowTitle" />
+              <TextBlock Text="不重复抽取会在每轮内排除已抽到的人。" Classes="rowDesc" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+              <RadioButton x:Name="NoRepeatRadio" Content="不重复抽取" GroupName="drawmode" Checked="Mode_Checked" />
+              <RadioButton x:Name="RandomRadio" Content="随机抽取" GroupName="drawmode" Checked="Mode_Checked" />
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Border Classes="rowDivider" />
+
+        <Border Classes="settingRow">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+            <Border Classes="iconBadge">
+              <Path Data="{StaticResource IconChart}" Fill="{DynamicResource AccentBrush}"
+                    Width="17" Height="17" Stretch="Uniform"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="权重模式" Classes="rowTitle" />
+              <TextBlock Text="静态权重固定为 1.00；动态权重按历史抽取次数平衡。" Classes="rowDesc" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+              <RadioButton x:Name="StaticRadio" Content="静态权重" GroupName="weightmode" Checked="Mode_Checked" />
+              <RadioButton x:Name="DynamicRadio" Content="动态权重" GroupName="weightmode" Checked="Mode_Checked" />
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Border Classes="rowDivider" />
+
+        <Border Classes="settingRow">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+            <TextBlock x:Name="ModeHint" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button x:Name="ClearHistoryButton"
+                    Grid.Column="1"
+                    Classes="danger"
+                    Content="清空历史记录"
+                    Width="126"
+                    Height="34"
+                    Click="ClearHistory_Click" />
+          </Grid>
+        </Border>
+        <Border Classes="rowDivider" />
+
+        <Border Classes="settingRow">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+            <Border Classes="iconBadge">
+              <Path Data="{StaticResource IconCheck}" Fill="{DynamicResource AccentBrush}"
+                    Width="17" Height="17" Stretch="Uniform"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="抽取屏蔽" Classes="rowTitle" />
+              <TextBlock Text="抽中后，接下来指定数量的被抽到的人不会再次抽到他；不重复/随机模式都生效；跨轮次保留。"
+                         Classes="rowDesc" />
+            </StackPanel>
+            <ToggleSwitch x:Name="ShieldToggle" Grid.Column="2" OnContent="" OffContent=""
+                          IsCheckedChanged="Shield_Toggled" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+        <Border Classes="rowDivider" />
+
+        <Border Classes="settingRow">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="屏蔽人数" Classes="rowTitle" />
+              <TextBlock Text="范围 1 ~ 当前班级人数。" Classes="rowDesc" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <NumericUpDown x:Name="ShieldCountBox" Width="110"
+                             Minimum="1" Maximum="1" Increment="1" FormatString="0"
+                             ValueChanged="ShieldCount_ValueChanged" />
+              <TextBlock Text="人" Classes="muted" VerticalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Border Classes="rowDivider" />
+
+        <Border Classes="settingRow">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+            <Border Classes="iconBadge">
+              <Path Data="{StaticResource IconChart}" Fill="{DynamicResource AccentBrush}"
+                    Width="17" Height="17" Stretch="Uniform"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="最大差值限制" Classes="rowTitle" />
+              <TextBlock Text="限制班级内最高与最低抽取次数的差；达到上限时只从最低次数同学中抽取。"
+                         Classes="rowDesc" TextWrapping="Wrap" />
+            </StackPanel>
+            <ToggleSwitch x:Name="MaxGapToggle" Grid.Column="2" OnContent="" OffContent=""
+                          IsCheckedChanged="MaxGap_Toggled" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+        <Border Classes="rowDivider" />
+
+        <Border Classes="settingRow">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="最大差值" Classes="rowTitle" />
+              <TextBlock Text="可调 1 ~ 5，默认 3。" Classes="rowDesc" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <NumericUpDown x:Name="MaxGapBox" Width="110"
+                             Minimum="1" Maximum="5" Increment="1" FormatString="0"
+                             ValueChanged="MaxGap_ValueChanged" />
+              <TextBlock Text="次" Classes="muted" VerticalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card" Height="360">
+      <Grid RowDefinitions="Auto,*" RowSpacing="0">
+        <Border Padding="16,12" BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="0,0,0,1">
+          <Grid ColumnDefinitions="*,110,110" Margin="0">
+            <Button x:Name="NameHeader" Classes="menu" Click="SortName_Click">
+              <TextBlock x:Name="NameHeaderText" Text="姓名" FontWeight="SemiBold" />
+            </Button>
+            <Button x:Name="CountHeader" Grid.Column="1" Classes="menu" Click="SortCount_Click"
+                    HorizontalContentAlignment="Center">
+              <TextBlock x:Name="CountHeaderText" Text="抽取次数" FontWeight="SemiBold" />
+            </Button>
+            <Button x:Name="WeightHeader" Grid.Column="2" Classes="menu" Click="SortWeight_Click"
+                    HorizontalContentAlignment="Center">
+              <TextBlock x:Name="WeightHeaderText" Text="权重" FontWeight="SemiBold" />
+            </Button>
+          </Grid>
+        </Border>
+
+        <ListBox x:Name="StudentList" Grid.Row="1" ClipToBounds="True" Margin="8,4"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid ColumnDefinitions="*,110,110">
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding CountText}" Classes="muted"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding WeightText}" VerticalAlignment="Center" />
+                  <Border Classes="pill" Padding="6,1" IsVisible="{Binding IsFixed}">
+                    <TextBlock Text="固定" FontSize="10" Foreground="{DynamicResource AccentBrush}" />
+                  </Border>
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+    </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

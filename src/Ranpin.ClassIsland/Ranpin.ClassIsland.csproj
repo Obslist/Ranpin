@@ -7,7 +7,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>Ranpin.ClassIsland</AssemblyName>
     <RootNamespace>Ranpin.ClassIsland</RootNamespace>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <ClassIslandPluginSdkVersion>2.1.0.1</ClassIslandPluginSdkVersion>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>

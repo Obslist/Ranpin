@@ -25,6 +25,8 @@ internal sealed class BridgeServer
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "Ranpin", "bridge");
 
+    private const string PushFileName = "push-status.json";
+
     public void Start()
     {
         if (_cts != null)
@@ -48,6 +50,11 @@ internal sealed class BridgeServer
             PluginLog.Write("bridge folder failed: " + ex.Message);
             return;
         }
+
+        // ClassIsland 启动时主动向 Ranpin 本体推送一次当日课表。
+        // 无论成功失败都只尝试这一次；失败只写日志，不再重试。
+        // 放到独立任务里，避免推送前的等待阻塞正常的请求应答。
+        _ = PushSnapshotOnceAsync(cancellationToken);
 
         while (!cancellationToken.IsCancellationRequested)
         {
@@ -86,6 +93,52 @@ internal sealed class BridgeServer
             {
                 return;
             }
+        }
+    }
+
+    private async Task PushSnapshotOnceAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            // 插件在 ClassIsland 启动早期被创建，等界面线程短暂稳定后再读取课表，
+            // 仍然是“只做一次”，只是让这唯一一次更容易成功。
+            await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken).ConfigureAwait(false);
+
+            var status = _provider.GetStatus();
+            if (status == null || !status.Ok)
+            {
+                PluginLog.Write("startup push skipped: " + (status?.Error ?? "状态不可用"));
+                return;
+            }
+
+            if (status.Schedule.Count == 0)
+            {
+                PluginLog.Write("startup push skipped: 课表为空");
+                return;
+            }
+
+            var payload = new PushPayload
+            {
+                SavedAt = DateTime.Now,
+                Status = status
+            };
+
+            var path = Path.Combine(BridgeFolder, PushFileName);
+            var temp = path + ".tmp";
+            await File.WriteAllTextAsync(
+                temp,
+                JsonSerializer.Serialize(payload, JsonOptions),
+                new UTF8Encoding(false)).ConfigureAwait(false);
+            File.Move(temp, path, overwrite: true);
+            PluginLog.Write($"startup push ok: {status.Schedule.Count} 个时间点");
+        }
+        catch (OperationCanceledException)
+        {
+            // ClassIsland 正在退出，忽略。
+        }
+        catch (Exception ex)
+        {
+            PluginLog.Write("startup push failed: " + ex);
         }
     }
 
@@ -179,5 +232,11 @@ internal sealed class BridgeResponse
     public string? Error { get; set; }
     public string? Version { get; set; }
     public string? ClassIsland { get; set; }
+    public ClassIslandStatus? Status { get; set; }
+}
+
+internal sealed class PushPayload
+{
+    public DateTime SavedAt { get; set; }
     public ClassIslandStatus? Status { get; set; }
 }

@@ -21,10 +21,15 @@ public static class ClassIslandMonitor
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
+    private const string PushFileName = "push-status.json";
+    private static readonly TimeSpan PeriodicRefreshInterval = TimeSpan.FromMinutes(10);
+
     private static bool _started;
     private static bool _refreshing;
-    private static int _retryCount;
-    private static DispatcherTimer? _retryTimer;
+    private static DispatcherTimer? _pollTimer;
+    private static DispatcherTimer? _pushTimer;
+    private static DateTime _lastPushWriteUtc = DateTime.MinValue;
+    private static string? _lastRefreshError;
 
     public static ClassIslandStatus? Status { get; private set; }
 
@@ -41,6 +46,8 @@ public static class ClassIslandMonitor
         _started = true;
         LoadCache();
         _ = RefreshAsync();
+        StartPeriodicRefresh();
+        StartPushWatcher();
     }
 
     public static BreakWindow? GetCurrentBreak(DateTime? at = null) =>
@@ -277,56 +284,167 @@ public static class ClassIslandMonitor
             var reply = await BridgeClient.StatusAsync(1500);
             if (reply.Ok && reply.Status is { Ok: true })
             {
+                _lastRefreshError = null;
                 if (reply.Status.Schedule.Count > 0)
                 {
-                    Status = reply.Status;
-                    SaveCache(reply.Status);
+                    ApplyStatus(reply.Status, fromSnapshot: false);
                 }
                 else if (Status == null)
                 {
                     Status = reply.Status;
+                    StatusChanged?.Invoke();
                 }
 
-                StatusChanged?.Invoke();
-                StopRetry();
                 return;
             }
+
+            LogRefreshFailure(reply.Error ?? reply.Status?.Error ?? "ClassIsland 未响应");
+        }
+        catch (Exception ex)
+        {
+            LogRefreshFailure(ex.Message);
         }
         finally
         {
             _refreshing = false;
         }
-
-        ScheduleRetry();
     }
 
-    // ClassIsland 往往比 Ranpin 启动慢。首次失败后做有限次重试，
-    // 成功后立即停止，不做长期后台轮询。
-    private static void ScheduleRetry()
+    private static void ApplyStatus(ClassIslandStatus status, bool fromSnapshot)
     {
-        if (_retryCount >= 20)
+        if (fromSnapshot)
+        {
+            // 推送/缓存里的 IsBreaking 只是快照，按课表和当前时间重新计算。
+            status.IsBreaking = false;
+        }
+
+        Status = status;
+        SaveCache(status);
+        StatusChanged?.Invoke();
+    }
+
+    // 与 ClassIsland 连接正常时，每 10 分钟重新获取一次当日课表。
+    private static void StartPeriodicRefresh()
+    {
+        if (_pollTimer != null)
         {
             return;
         }
 
-        _retryCount++;
-        if (_retryTimer != null)
+        _pollTimer = new DispatcherTimer(
+            PeriodicRefreshInterval,
+            DispatcherPriority.Background,
+            (_, _) => _ = RefreshAsync());
+        _pollTimer.Start();
+    }
+
+    // ClassIsland 启动时插件会主动推送一次当日课表；这里轮询接收该推送。
+    private static void StartPushWatcher()
+    {
+        if (_pushTimer != null)
         {
             return;
         }
 
-        _retryTimer = new DispatcherTimer(TimeSpan.FromSeconds(5), DispatcherPriority.Background, (_, _) =>
-        {
-            StopRetry();
-            _ = RefreshAsync();
-        });
-        _retryTimer.Start();
+        _pushTimer = new DispatcherTimer(
+            TimeSpan.FromSeconds(5),
+            DispatcherPriority.Background,
+            (_, _) => CheckPushedStatus());
+        _pushTimer.Start();
     }
 
-    private static void StopRetry()
+    private static void CheckPushedStatus()
     {
-        _retryTimer?.Stop();
-        _retryTimer = null;
+        try
+        {
+            var path = Path.Combine(BridgeClient.BridgeFolder, PushFileName);
+            var info = new FileInfo(path);
+            if (!info.Exists || info.LastWriteTimeUtc <= _lastPushWriteUtc)
+            {
+                return;
+            }
+
+            _lastPushWriteUtc = info.LastWriteTimeUtc;
+            var payload = JsonSerializer.Deserialize<PushPayload>(
+                File.ReadAllText(path), CacheJson);
+
+            if (payload?.Status is not { Ok: true })
+            {
+                LogError("插件推送无效：" + (payload?.Status?.Error ?? "无法解析"));
+                DeletePushFile(path);
+                return;
+            }
+
+            // 只接受较新的推送，避免把很久以前遗留的文件当成最新课表。
+            if (payload.SavedAt < DateTime.Now.AddHours(-12))
+            {
+                LogError("忽略过期插件推送：" + payload.SavedAt.ToString("yyyy-MM-dd HH:mm:ss"));
+                DeletePushFile(path);
+                return;
+            }
+
+            if (payload.Status.Schedule.Count == 0)
+            {
+                LogError("插件推送的课表为空，已忽略");
+                DeletePushFile(path);
+                return;
+            }
+
+            ApplyStatus(payload.Status, fromSnapshot: true);
+            DeletePushFile(path);
+            LogError("已接收插件推送：" + payload.Status.Schedule.Count + " 个时间点");
+        }
+        catch (Exception ex)
+        {
+            LogError("接收插件推送失败：" + ex.Message);
+        }
+    }
+
+    private static void DeletePushFile(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch
+        {
+            // 删除失败时由写入时间避免重复处理。
+        }
+    }
+
+    // 每 10 分钟一次的刷新失败往往是 ClassIsland 未运行，属正常状态；
+    // 只在错误内容变化时记录，避免日志被重复内容刷屏。
+    private static void LogRefreshFailure(string message)
+    {
+        if (string.Equals(message, _lastRefreshError, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _lastRefreshError = message;
+        LogError("刷新课表失败：" + message);
+    }
+
+    private static void LogError(string message)
+    {
+        try
+        {
+            var folder = App.State?.Store.Folder;
+            if (string.IsNullOrEmpty(folder))
+            {
+                return;
+            }
+
+            Directory.CreateDirectory(folder);
+            File.AppendAllText(
+                Path.Combine(folder, "classisland.log"),
+                $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}{Environment.NewLine}",
+                new System.Text.UTF8Encoding(false));
+        }
+        catch
+        {
+            // 日志失败不影响联动。
+        }
     }
 
     private static void LoadCache()
@@ -395,6 +513,12 @@ public static class ClassIslandMonitor
         TimeSpan.TryParse(value, CultureInfo.InvariantCulture, out time);
 
     private sealed class StatusCache
+    {
+        public DateTime SavedAt { get; set; }
+        public ClassIslandStatus? Status { get; set; }
+    }
+
+    private sealed class PushPayload
     {
         public DateTime SavedAt { get; set; }
         public ClassIslandStatus? Status { get; set; }

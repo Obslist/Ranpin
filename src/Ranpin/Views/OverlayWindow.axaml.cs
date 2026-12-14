@@ -95,7 +95,7 @@ public partial class OverlayWindow : Window
     {
         StopTopmostKeeper();
         _topmostTimer = new DispatcherTimer(
-            TimeSpan.FromMilliseconds(150),
+            TimeSpan.FromSeconds(3),
             DispatcherPriority.Normal,
             (_, _) =>
             {

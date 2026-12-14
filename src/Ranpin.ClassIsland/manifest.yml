@@ -2,7 +2,7 @@ id: ranpin.classisland
 name: Ranpin 点名
 description: 让 Ranpin 的闪抽结果通过 ClassIsland 的标题提醒显示。
 entranceAssembly: "Ranpin.ClassIsland.dll"
-version: 1.0.1.0
+version: 1.0.2.0
 apiVersion: 2.0.0.0
 author: Ranpin
 readme: README.md

@@ -12,8 +12,10 @@ namespace Ranpin.Views;
 
 public partial class OverlayWindow : Window
 {
-    private const double NormalSize = 84;
-    private const double CollapsedSize = 34;
+    private const double NormalSize = 64;
+    private const double CollapsedWidth = 40;
+    private const double CollapsedHeight = 30;
+    private const double CollapsedOpacity = 0.7;
 
     private Border _root = null!;
     private StackPanel _normalPanel = null!;
@@ -95,7 +97,7 @@ public partial class OverlayWindow : Window
     {
         StopTopmostKeeper();
         _topmostTimer = new DispatcherTimer(
-            TimeSpan.FromSeconds(3),
+            TimeSpan.FromMilliseconds(150),
             DispatcherPriority.Normal,
             (_, _) =>
             {
@@ -115,12 +117,13 @@ public partial class OverlayWindow : Window
 
     private void ApplyCollapsedVisuals()
     {
-        Width = _collapsed ? CollapsedSize : NormalSize;
-        Height = _collapsed ? CollapsedSize : NormalSize;
-        // 收拢状态必须严格是正圆：圆角半径等于边长的一半。
+        Width = _collapsed ? CollapsedWidth : NormalSize;
+        Height = _collapsed ? CollapsedHeight : NormalSize;
+        // 展开态是大圆角方块；收拢态改为横向圆角矩形，并降低不透明度。
         _root.CornerRadius = _collapsed
-            ? new CornerRadius(CollapsedSize / 2)
-            : new CornerRadius(18);
+            ? new CornerRadius(7)
+            : new CornerRadius(14);
+        _root.Opacity = _collapsed ? CollapsedOpacity : 1;
         _normalPanel.IsVisible = !_collapsed;
         _collapsedText.IsVisible = _collapsed;
     }
@@ -167,7 +170,8 @@ public partial class OverlayWindow : Window
 
         var area = screen.WorkingArea;
         var scale = screen.Scaling <= 0 ? 1 : screen.Scaling;
-        var size = (int)Math.Ceiling((_collapsed ? CollapsedSize : NormalSize) * scale);
+        var width = (int)Math.Ceiling((_collapsed ? CollapsedWidth : NormalSize) * scale);
+        var height = (int)Math.Ceiling((_collapsed ? CollapsedHeight : NormalSize) * scale);
 
         var x = App.State.Data.Settings.OverlayX;
         var y = App.State.Data.Settings.OverlayY;
@@ -178,12 +182,12 @@ public partial class OverlayWindow : Window
             y = null;
         }
 
-        var px = x is null ? area.Right - size - (int)(22 * scale) : (int)x.Value;
-        var py = y is null ? area.Y + (area.Height - size) / 2 : (int)y.Value;
+        var px = x is null ? area.Right - width - (int)(22 * scale) : (int)x.Value;
+        var py = y is null ? area.Y + (area.Height - height) / 2 : (int)y.Value;
 
         Position = new PixelPoint(
-            Math.Clamp(px, area.X, Math.Max(area.X, area.Right - size)),
-            Math.Clamp(py, area.Y, Math.Max(area.Y, area.Bottom - size)));
+            Math.Clamp(px, area.X, Math.Max(area.X, area.Right - width)),
+            Math.Clamp(py, area.Y, Math.Max(area.Y, area.Bottom - height)));
 
         // 启动/重新显示时，如果已经在屏幕边缘附近，直接贴边并开始 3 秒收纳计时。
         SnapToEdge();
@@ -231,9 +235,10 @@ public partial class OverlayWindow : Window
 
         var area = screen.WorkingArea;
         var scale = screen.Scaling <= 0 ? 1 : screen.Scaling;
-        var size = (int)Math.Ceiling((_collapsed ? CollapsedSize : NormalSize) * scale);
-        var x = Math.Clamp(_pressPosition.X + dx, area.X, Math.Max(area.X, area.Right - size));
-        var y = Math.Clamp(_pressPosition.Y + dy, area.Y, Math.Max(area.Y, area.Bottom - size));
+        var width = (int)Math.Ceiling((_collapsed ? CollapsedWidth : NormalSize) * scale);
+        var height = (int)Math.Ceiling((_collapsed ? CollapsedHeight : NormalSize) * scale);
+        var x = Math.Clamp(_pressPosition.X + dx, area.X, Math.Max(area.X, area.Right - width));
+        var y = Math.Clamp(_pressPosition.Y + dy, area.Y, Math.Max(area.Y, area.Bottom - height));
         Position = new PixelPoint(x, y);
         e.Handled = true;
     }
@@ -276,13 +281,14 @@ public partial class OverlayWindow : Window
 
         var area = screen.WorkingArea;
         var scale = screen.Scaling <= 0 ? 1 : screen.Scaling;
-        var size = (int)Math.Ceiling((_collapsed ? CollapsedSize : NormalSize) * scale);
+        var width = (int)Math.Ceiling((_collapsed ? CollapsedWidth : NormalSize) * scale);
+        var height = (int)Math.Ceiling((_collapsed ? CollapsedHeight : NormalSize) * scale);
         var threshold = (int)(26 * scale);
 
         var left = Position.X - area.X;
-        var right = area.Right - (Position.X + size);
+        var right = area.Right - (Position.X + width);
         var top = Position.Y - area.Y;
-        var bottom = area.Bottom - (Position.Y + size);
+        var bottom = area.Bottom - (Position.Y + height);
 
         _horizontalEdge = HorizontalEdge.None;
         _verticalEdge = VerticalEdge.None;
@@ -308,13 +314,13 @@ public partial class OverlayWindow : Window
         var x = _horizontalEdge switch
         {
             HorizontalEdge.Left => area.X,
-            HorizontalEdge.Right => area.Right - size,
+            HorizontalEdge.Right => area.Right - width,
             _ => Position.X
         };
         var y = _verticalEdge switch
         {
             VerticalEdge.Top => area.Y,
-            VerticalEdge.Bottom => area.Bottom - size,
+            VerticalEdge.Bottom => area.Bottom - height,
             _ => Position.Y
         };
 
@@ -384,19 +390,20 @@ public partial class OverlayWindow : Window
 
         var area = screen.WorkingArea;
         var scale = screen.Scaling <= 0 ? 1 : screen.Scaling;
-        var size = (int)Math.Ceiling((_collapsed ? CollapsedSize : NormalSize) * scale);
+        var width = (int)Math.Ceiling((_collapsed ? CollapsedWidth : NormalSize) * scale);
+        var height = (int)Math.Ceiling((_collapsed ? CollapsedHeight : NormalSize) * scale);
 
         var x = _horizontalEdge switch
         {
             HorizontalEdge.Left => area.X,
-            HorizontalEdge.Right => area.Right - size,
-            _ => Math.Clamp(Position.X, area.X, Math.Max(area.X, area.Right - size))
+            HorizontalEdge.Right => area.Right - width,
+            _ => Math.Clamp(Position.X, area.X, Math.Max(area.X, area.Right - width))
         };
         var y = _verticalEdge switch
         {
             VerticalEdge.Top => area.Y,
-            VerticalEdge.Bottom => area.Bottom - size,
-            _ => Math.Clamp(Position.Y, area.Y, Math.Max(area.Y, area.Bottom - size))
+            VerticalEdge.Bottom => area.Bottom - height,
+            _ => Math.Clamp(Position.Y, area.Y, Math.Max(area.Y, area.Bottom - height))
         };
 
         Position = new PixelPoint(x, y);
@@ -469,7 +476,12 @@ public partial class OverlayWindow : Window
             // 插件会在 ClassIsland 把提醒推进到 Playing 状态后回执；
             // 最多等 5 秒，超时也结束转圈并回退到本地 Toast。
             var reply = await BridgeClient.NotifyAsync(name, 5, timeoutMs: 5000);
-            if (!reply.Ok)
+            if (reply.Ok)
+            {
+                // 收到 ClassIsland 成功回执后，转圈动画再多显示 1 秒再结束。
+                await Task.Delay(1000);
+            }
+            else
             {
                 ToastWindow.Show(name, "本次闪抽");
             }

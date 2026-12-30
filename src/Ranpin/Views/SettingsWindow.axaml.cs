@@ -30,6 +30,7 @@ public partial class SettingsWindow : Window
 
         _versionText.Text = "Ranpin v1.0";
         WindowTheme.Attach(this);
+        WindowMotion.Attach(this);
         WindowChrome.Attach(
             this,
             this.FindControl<Border>("DragBar")!,

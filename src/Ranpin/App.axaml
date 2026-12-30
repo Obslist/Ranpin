@@ -17,7 +17,7 @@
     </ResourceDictionary>
   </Application.Resources>
   <Application.Styles>
-    <FluentTheme />
+    <FluentTheme DensityStyle="Compact" />
     <StyleInclude Source="avares://Ranpin.App/Styles.axaml" />
   </Application.Styles>
 </Application>

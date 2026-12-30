@@ -5,6 +5,8 @@
         Width="620" Height="576"
         MinWidth="580" MinHeight="520"
         SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
         CanResize="False"
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/ranpin.ico">
@@ -20,9 +22,15 @@
           </StackPanel>
         </Border>
         <StackPanel Grid.Column="2" Orientation="Horizontal">
-          <Button x:Name="TitleMinButton" Classes="titleButton" Content="—" />
-          <Button x:Name="TitleMaxButton" Classes="titleButton" Content="□" />
-          <Button x:Name="TitleCloseButton" Classes="titleButton close" Content="✕" />
+          <Button x:Name="TitleMinButton" Classes="titleButton">
+            <TextBlock Text="&#xE921;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" />
+          </Button>
+          <Button x:Name="TitleMaxButton" Classes="titleButton">
+            <TextBlock Text="&#xE922;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" />
+          </Button>
+          <Button x:Name="TitleCloseButton" Classes="titleButton close">
+            <TextBlock Text="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" />
+          </Button>
         </StackPanel>
       </Grid>
     </Border>

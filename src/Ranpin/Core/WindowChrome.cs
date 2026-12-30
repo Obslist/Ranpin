@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 
@@ -27,13 +28,29 @@ public static class WindowChrome
             window.BeginMoveDrag(e);
         };
 
-        minimize.Click += (_, _) => window.WindowState = WindowState.Minimized;
-        maximize.Click += (_, _) =>
+        minimize.Click += (_, _) => WindowMotion.AnimateMinimize(window);
+        maximize.Click += (_, _) => WindowMotion.AnimateToggleMaximize(window);
+        close.Click += (_, _) => WindowMotion.AnimateClose(window);
+
+        if (maximize.Content is TextBlock glyph)
         {
-            window.WindowState = window.WindowState == WindowState.Maximized
-                ? WindowState.Normal
-                : WindowState.Maximized;
-        };
-        close.Click += (_, _) => window.Close();
+            void UpdateGlyph()
+            {
+                var text = window.WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
+                if (glyph.Text != text)
+                {
+                    glyph.Text = text;
+                }
+            }
+
+            UpdateGlyph();
+            window.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == Window.WindowStateProperty)
+                {
+                    UpdateGlyph();
+                }
+            };
+        }
     }
 }

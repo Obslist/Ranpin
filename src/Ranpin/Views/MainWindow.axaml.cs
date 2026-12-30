@@ -43,6 +43,7 @@ public partial class MainWindow : Window
         _resetButton = this.FindControl<Button>("ResetButton")!;
 
         WindowTheme.Attach(this);
+        WindowMotion.Attach(this);
         WindowChrome.Attach(
             this,
             this.FindControl<Border>("DragBar")!,

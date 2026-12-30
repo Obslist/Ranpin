@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="using:Ranpin.Views.Controls"
         x:Class="Ranpin.Views.OverlayWindow"
-        Width="84" Height="84"
+        Width="64" Height="64"
         CanResize="False"
         ShowInTaskbar="False"
         ShowActivated="False"
@@ -12,28 +12,33 @@
         TransparencyLevelHint="Transparent"
         Background="Transparent">
   <Border x:Name="Root"
-          CornerRadius="18"
+          CornerRadius="14"
           Background="{DynamicResource OverlayBgBrush}"
           BorderBrush="#2A2A2A"
           BorderThickness="1"
           ClipToBounds="True">
+    <Border.Transitions>
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+      </Transitions>
+    </Border.Transitions>
     <Grid>
-      <StackPanel x:Name="NormalPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="3">
+      <StackPanel x:Name="NormalPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
         <Path Data="{StaticResource IconBolt}"
               Fill="{DynamicResource BoltBrush}"
-              Width="24" Height="24"
+              Width="20" Height="20"
               Stretch="Uniform"
               HorizontalAlignment="Center" />
         <TextBlock Text="闪抽 Pro"
                    Foreground="{DynamicResource OverlayTextBrush}"
-                   FontSize="13"
+                   FontSize="12"
                    FontWeight="SemiBold"
                    HorizontalAlignment="Center" />
       </StackPanel>
       <TextBlock x:Name="CollapsedText"
                  Text="抽"
                  Foreground="{DynamicResource BoltBrush}"
-                 FontSize="15"
+                 FontSize="13"
                  FontWeight="Bold"
                  HorizontalAlignment="Center"
                  VerticalAlignment="Center"

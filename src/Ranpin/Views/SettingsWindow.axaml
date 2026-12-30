@@ -5,6 +5,8 @@
         Width="1000" Height="656"
         MinWidth="900" MinHeight="596"
         SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
         CanResize="False"
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/ranpin.ico">
@@ -20,9 +22,15 @@
           </StackPanel>
         </Border>
         <StackPanel Grid.Column="2" Orientation="Horizontal">
-          <Button x:Name="TitleMinButton" Classes="titleButton" Content="—" />
-          <Button x:Name="TitleMaxButton" Classes="titleButton" Content="□" />
-          <Button x:Name="TitleCloseButton" Classes="titleButton close" Content="✕" />
+          <Button x:Name="TitleMinButton" Classes="titleButton">
+            <TextBlock Text="&#xE921;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" />
+          </Button>
+          <Button x:Name="TitleMaxButton" Classes="titleButton">
+            <TextBlock Text="&#xE922;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" />
+          </Button>
+          <Button x:Name="TitleCloseButton" Classes="titleButton close">
+            <TextBlock Text="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" />
+          </Button>
         </StackPanel>
       </Grid>
     </Border>
@@ -51,31 +59,35 @@
           <TextBlock Text="设置" Classes="groupHeader" Margin="10,0,0,4" />
           <ListBox x:Name="Nav" SelectionChanged="Nav_SelectionChanged">
             <ListBoxItem Tag="basic">
-              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                <Path Data="{StaticResource IconSettings}" Fill="{DynamicResource MutedBrush}"
+              <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+                <Border Classes="navIndicator" />
+                <Path Grid.Column="1" Data="{StaticResource IconSettings}" Fill="{DynamicResource MutedBrush}"
                       Width="17" Height="17" Stretch="Uniform" />
-                <TextBlock Grid.Column="1" Text="基本设置" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="基本设置" VerticalAlignment="Center" />
               </Grid>
             </ListBoxItem>
             <ListBoxItem Tag="roster">
-              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                <Path Data="{StaticResource IconUsers}" Fill="{DynamicResource MutedBrush}"
+              <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+                <Border Classes="navIndicator" />
+                <Path Grid.Column="1" Data="{StaticResource IconUsers}" Fill="{DynamicResource MutedBrush}"
                       Width="17" Height="17" Stretch="Uniform" />
-                <TextBlock Grid.Column="1" Text="名单管理" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="名单管理" VerticalAlignment="Center" />
               </Grid>
             </ListBoxItem>
             <ListBoxItem Tag="weight">
-              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                <Path Data="{StaticResource IconChart}" Fill="{DynamicResource MutedBrush}"
+              <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+                <Border Classes="navIndicator" />
+                <Path Grid.Column="1" Data="{StaticResource IconChart}" Fill="{DynamicResource MutedBrush}"
                       Width="17" Height="17" Stretch="Uniform" />
-                <TextBlock Grid.Column="1" Text="权重调整" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="权重调整" VerticalAlignment="Center" />
               </Grid>
             </ListBoxItem>
             <ListBoxItem Tag="link">
-              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                <Path Data="{StaticResource IconLink}" Fill="{DynamicResource MutedBrush}"
+              <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+                <Border Classes="navIndicator" />
+                <Path Grid.Column="1" Data="{StaticResource IconLink}" Fill="{DynamicResource MutedBrush}"
                       Width="17" Height="17" Stretch="Uniform" />
-                <TextBlock Grid.Column="1" Text="联动管理" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="联动管理" VerticalAlignment="Center" />
               </Grid>
             </ListBoxItem>
           </ListBox>

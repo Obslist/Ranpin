@@ -15,6 +15,7 @@ public static class LogFiles
                 Path.Combine(data, "crash.log"),
                 Path.Combine(data, "time-sync.log"),
                 Path.Combine(data, "classisland.log"),
+                Path.Combine(data, "data.log"),
                 Path.Combine(local, "plugin.log")
             ];
         }

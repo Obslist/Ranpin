@@ -63,5 +63,6 @@ $dotnet = "$env:USERPROFILE\.dotnet\dotnet.exe"
 - 主程序每次启动都会重置所有班级的抽取轮次（不清空次数/权重）；主界面另有「重置」按钮。
 - ClassIsland 管理员启动时，插件通过本机文件邮箱 `%LOCALAPPDATA%\Ranpin\bridge` 与普通权限的 Ranpin 通信；连续闪抽会取消上一条通知并立即刷新。
 - Ranpin 通常比 ClassIsland 启动更快，为避免沿用旧课表：ClassIsland 启动时由插件主动向 Ranpin 推送一次当日课表（只尝试一次，失败仅写日志不重试）；连接正常后 Ranpin 每 10 分钟再向 ClassIsland 拉取一次当日课表。
+- 名单数据采用原子写入并刷盘，每次保存同步维护一份有效备份 `data.json.bak`；若主文件损坏，启动时会自动回退到备份，并把损坏文件另存为 `data.json.corrupt-*`。
 - 界面图标使用 Avalonia 矢量 Path（SVG path 数据），没有引入额外 SVG 渲染包。
 - 主程序依赖只有 Avalonia + FluentTheme，没有 MVVM 框架、DataGrid、ClosedXML 等重型库。

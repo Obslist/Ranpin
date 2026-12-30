@@ -15,6 +15,7 @@ public static class SelfTest
             TestRandom(log);
             TestWeights(log);
             TestJson(log);
+            TestDataStoreBackup(log);
             TestXlsx(log);
             log.Add("PASS");
             Write(log);
@@ -80,6 +81,46 @@ public static class SelfTest
         Assert(back != null && back.Classes.Count == 1 && back.Classes[0].Students.Count == 2, "JSON 往返失败");
         Assert(back!.Settings.DrawMode == DrawMode.Random, "枚举 JSON 往返失败");
         log.Add("json: ok");
+    }
+
+    private static void TestDataStoreBackup(List<string> log)
+    {
+        var appName = "Ranpin-SelfTest-" + Guid.NewGuid().ToString("N");
+        var store = new DataStore(appName);
+        try
+        {
+            var data = new AppData();
+            data.Classes.Add(MakeGroup("A", "B"));
+            store.Save(data);
+            Assert(File.Exists(store.FilePath), "主数据文件未写入");
+            Assert(File.Exists(store.BackupPath), "备份文件未写入");
+
+            // 模拟断电把主文件清零（大小不变、内容全 0）。
+            var len = new FileInfo(store.FilePath).Length;
+            File.WriteAllBytes(store.FilePath, new byte[len]);
+
+            var recovered = store.Load();
+            Assert(recovered.Classes.Count == 1 && recovered.Classes[0].Students.Count == 2,
+                "主文件损坏时应从备份恢复名单");
+            Assert(Directory.GetFiles(store.Folder, "data.json.corrupt-*").Length > 0,
+                "损坏文件应被保留");
+            Assert(File.Exists(store.BackupPath), "恢复时不应破坏备份");
+            log.Add("datastore: backup recovery ok");
+        }
+        finally
+        {
+            try
+            {
+                if (Directory.Exists(store.Folder))
+                {
+                    Directory.Delete(store.Folder, recursive: true);
+                }
+            }
+            catch
+            {
+                // 清理失败忽略。
+            }
+        }
     }
 
     private static void TestXlsx(List<string> log)
